@@ -54,7 +54,7 @@ onMounted(() => {
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-block">
-        <h1>单级直齿圆柱齿轮减速器</h1>
+        <h1>二级圆柱齿轮减速器</h1>
         <p>参数化设计 · GB/T 3480 简化强度校核 · Three.js 3D 装配与流水线数字孪生</p>
       </div>
       <div class="header-status">
@@ -99,7 +99,7 @@ onMounted(() => {
     </main>
 
     <footer class="app-footer">
-      <span>单级直齿圆柱齿轮减速器 · GB/T 3480 简化模型 · 单位 N·mm/MPa/mm</span>
+      <span>二级圆柱齿轮减速器 · GB/T 3480 简化模型 · 单位 N·mm/MPa/mm</span>
       <strong>本系统为教学简化模型，不是有限元分析或精确仿真软件。</strong>
     </footer>
   </div>
