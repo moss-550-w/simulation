@@ -1,202 +1,87 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useKeySimulation } from './composables/useKeySimulation';
-import FormulaPanel from './components/FormulaPanel.vue';
-import MaterialPanel from './components/MaterialPanel.vue';
-import ParamPanel from './components/ParamPanel.vue';
-import ResultPanel from './components/ResultPanel.vue';
-import SimulationCanvas from './components/SimulationCanvas.vue';
-import StatusBadge from './components/StatusBadge.vue';
-import TeachingPanel from './components/TeachingPanel.vue';
-import { parseInputPayload, serializeInputPayload } from './domain/inputTransfer';
-import { buildPrintableReport } from './domain/report';
+import { useGearDesign } from './composables/useGearDesign';
+import GearboxCanvas3D from './components/gear/GearboxCanvas3D.vue';
+import GearCalcSteps from './components/gear/GearCalcSteps.vue';
+import KeyConnectionTab from './components/gear/KeyConnectionTab.vue';
+import GearCheckPanel from './components/gear/GearCheckPanel.vue';
+import GearKpiBar from './components/gear/GearKpiBar.vue';
+import GearParamPanel from './components/gear/GearParamPanel.vue';
+import GearSensitivity from './components/gear/GearSensitivity.vue';
 
 const {
   rawInputs,
   validationErrors,
   displayResult,
   displayInputs,
-  normalizedInputs,
-  calculatedResult,
-  canvasResult,
-  torqueTrend,
-  lengthTrend,
-  exampleActive,
-  status,
-  recommendedKey,
-  dimensionMode,
-  showFormulas,
-  showDimensions,
+  statusMeta,
   updateNumericField,
-  setKeyType,
-  setEnableShear,
-  setKeyCount,
-  setDimensionMode,
-  setViewOption,
-  applyRecommendedKey,
-  loadRawInputs,
-  loadTextbookExample,
-} = useKeySimulation();
+  setGrade,
+  setMaterial,
+} = useGearDesign();
 
-const canvasRef = ref<InstanceType<typeof SimulationCanvas> | null>(null);
-const fileInput = ref<HTMLInputElement | null>(null);
-const notice = ref<{ type: 'success' | 'error'; text: string } | null>(null);
-
-function downloadLink(href: string, filename: string): void {
-  const link = document.createElement('a');
-  link.href = href;
-  link.download = filename;
-  link.click();
-}
-
-function exportCanvas(): void {
-  const dataUrl = canvasRef.value?.exportPng();
-  if (!dataUrl) {
-    notice.value = { type: 'error', text: '当前没有可导出的有效画布。' };
-    return;
-  }
-  downloadLink(dataUrl, '平键双视图工程示意.png');
-  notice.value = { type: 'success', text: '画布 PNG 已导出。' };
-}
-
-function exportReport(): void {
-  const inputs = normalizedInputs.value;
-  const result = calculatedResult.value;
-  if (!inputs || !result) {
-    notice.value = { type: 'error', text: '请先修正输入参数，再导出当前有效校核报告。' };
-    return;
-  }
-  const imageDataUrl = canvasRef.value?.exportPng();
-  if (!imageDataUrl) {
-    notice.value = { type: 'error', text: '当前没有可加入报告的有效画布截图。' };
-    return;
-  }
-  const report = buildPrintableReport({
-    inputs,
-    result,
-    imageDataUrl,
-    generatedAt: new Date().toLocaleString('zh-CN', { hour12: false }),
-  });
-  document.open();
-  document.write(report);
-  document.close();
-}
-
-function exportInputs(): void {
-  const blob = new Blob([serializeInputPayload(rawInputs)], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  downloadLink(url, '平键校核参数.json');
-  URL.revokeObjectURL(url);
-  notice.value = { type: 'success', text: '当前参数已保存为 JSON 文件。' };
-}
-
-async function importInputs(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (!file) {
-    return;
-  }
-  if (file.size > 1024 * 1024) {
-    notice.value = { type: 'error', text: 'JSON 文件过大，请选择本系统导出的参数文件。' };
-    input.value = '';
-    return;
-  }
-  try {
-    const parsed = parseInputPayload(await file.text());
-    if (!parsed.success) {
-      notice.value = { type: 'error', text: parsed.message };
-    } else {
-      loadRawInputs(parsed.inputs);
-      notice.value = { type: 'success', text: '参数恢复成功，已重新完成校核。' };
-    }
-  } catch {
-    notice.value = { type: 'error', text: '文件读取失败，请重新选择本地 JSON 文件。' };
-  } finally {
-    input.value = '';
-  }
-}
+const activeTab = ref<'sim' | 'line' | 'calc' | 'check' | 'analysis' | 'keys'>('sim');
+const tabs = [
+  { id: 'sim', label: '传动仿真' },
+  { id: 'line', label: '装配流水线' },
+  { id: 'calc', label: '设计计算' },
+  { id: 'check', label: '强度校核' },
+  { id: 'analysis', label: '参数分析' },
+  { id: 'keys', label: '键连接校核' },
+] as const;
 </script>
 
 <template>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-block">
-        <div class="brand-mark" aria-hidden="true"><span>K</span><small>2D</small></div>
-        <div>
-          <h1>普通平键连接强度校核</h1>
-          <p>挤压 / 剪切解析校核与二维工程示意可视化系统</p>
-        </div>
+        <h1>单级直齿圆柱齿轮减速器</h1>
+        <p>参数化设计 · GB/T 3480 简化强度校核 · Three.js 3D 装配与流水线数字孪生</p>
       </div>
       <div class="header-status">
-        <span class="method-tag">解析解校核工具</span>
-        <StatusBadge :status="status" compact />
-        <div class="export-actions" aria-label="导出与恢复">
-          <button type="button" @click="exportCanvas">导出 PNG</button>
-          <button type="button" @click="exportReport">导出报告</button>
-          <button type="button" @click="exportInputs">保存 JSON</button>
-          <button type="button" @click="fileInput?.click()">恢复 JSON</button>
-          <input ref="fileInput" class="visually-hidden-file" type="file" accept=".json,application/json" tabindex="-1" aria-label="选择参数 JSON 文件" @change="importInputs" />
-        </div>
+        <span class="method-tag">教学简化模型</span>
+        <span class="status-badge" :style="{ background: statusMeta.color }">{{ statusMeta.label }}</span>
       </div>
     </header>
 
-    <div v-if="notice" class="app-notice" :class="`notice-${notice.type}`" role="status">
-      <span>{{ notice.text }}</span>
-      <button type="button" aria-label="关闭提示" @click="notice = null">×</button>
-    </div>
-
     <main class="app-main">
       <div class="workspace">
-        <aside class="sidebar" aria-label="参数输入">
-          <ParamPanel
-            :inputs="rawInputs"
-            :errors="validationErrors"
-            :recommended="recommendedKey"
-            :dimension-mode="dimensionMode"
-            :show-formulas="showFormulas"
-            :show-dimensions="showDimensions"
-            @update-field="updateNumericField"
-            @update-type="setKeyType"
-            @update-shear="setEnableShear"
-            @update-key-count="setKeyCount"
-            @update-mode="setDimensionMode"
-            @update-option="setViewOption"
-            @apply-recommendation="applyRecommendedKey"
-          />
-          <MaterialPanel
-            :inputs="rawInputs"
-            :errors="validationErrors"
-            @update-field="updateNumericField"
-          />
-        </aside>
+        <GearParamPanel :inputs="rawInputs" :errors="validationErrors" @update-field="updateNumericField" @set-grade="setGrade" @set-material="setMaterial" />
 
-        <section class="visual-column" aria-label="工程视图">
-          <SimulationCanvas
-            ref="canvasRef"
-            :inputs="displayInputs"
-            :result="canvasResult"
-            :status="status"
-            :show-dimensions="showDimensions"
-          />
+        <section class="visual-column">
+          <GearKpiBar :result="displayResult" />
+
+          <div class="tabs">
+            <button v-for="t in tabs" :key="t.id" type="button" :class="{ active: activeTab === t.id }" @click="activeTab = t.id">{{ t.label }}</button>
+          </div>
+
+          <div v-show="activeTab === 'sim'" class="tab-page">
+            <GearboxCanvas3D v-if="displayResult" :result="displayResult" />
+            <div v-else class="empty-result">填写有效参数后显示 3D 整机。</div>
+          </div>
+          <div v-show="activeTab === 'line'" class="tab-page">
+            <GearboxCanvas3D v-if="displayResult" :result="displayResult" />
+            <div v-else class="empty-result">填写有效参数后显示装配流水线。</div>
+          </div>
+          <div v-show="activeTab === 'calc'" class="tab-page">
+            <GearCalcSteps :inputs="displayInputs" :result="displayResult" />
+          </div>
+          <div v-show="activeTab === 'check'" class="tab-page">
+            <GearCheckPanel :result="displayResult" />
+          </div>
+          <div v-show="activeTab === 'analysis'" class="tab-page">
+            <GearSensitivity :inputs="displayInputs" />
+          </div>
+          <div v-show="activeTab === 'keys'" class="tab-page">
+            <KeyConnectionTab :gear-result="displayResult" />
+          </div>
         </section>
-      </div>
-
-      <div class="results-layout">
-        <ResultPanel :result="displayResult" :status="status" :errors="validationErrors" />
-        <FormulaPanel v-if="showFormulas" :inputs="displayInputs" :result="displayResult" />
-        <TeachingPanel
-          :result="displayResult"
-          :torque-trend="torqueTrend"
-          :length-trend="lengthTrend"
-          :example-active="exampleActive"
-          @load-example="loadTextbookExample"
-        />
       </div>
     </main>
 
     <footer class="app-footer">
-      <span>普通平键静连接 · 长度 mm · 应力 MPa · 界面转矩 N·m · 最近有效参数仅保存在本机</span>
-      <strong>本系统采用解析公式校核，不是有限元仿真软件。</strong>
+      <span>单级直齿圆柱齿轮减速器 · GB/T 3480 简化模型 · 单位 N·mm/MPa/mm</span>
+      <strong>本系统为教学简化模型，不是有限元分析或精确仿真软件。</strong>
     </footer>
   </div>
 </template>

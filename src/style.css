@@ -452,6 +452,81 @@ input:disabled {
 .method-explanation p { margin: 5px 0; color: #6c7e88; font-size: 10px; line-height: 1.75; }
 .method-explanation strong { color: #425f6e; }
 
+/* ===== Gearbox platform styles ===== */
+.app-shell { min-height: 100vh; background: #edf1f5; }
+.topbar { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 16px 26px; display: flex; align-items: center; justify-content: space-between; }
+.topbar h1 { font-size: 20px; font-weight: 650; margin: 0; }
+.topbar p { font-size: 12px; opacity: 0.85; margin: 3px 0 0; }
+.app-main { padding: 16px; max-width: 1600px; margin: 0 auto; }
+.workspace { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+.gear-param-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
+.panel-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.section-kicker { font-size: 11px; letter-spacing: 1px; color: #2563eb; font-weight: 600; }
+.panel-heading h2 { font-size: 15px; margin: 0; }
+.param-group { margin-bottom: 18px; }
+.param-group h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; margin-bottom: 9px; border-left: 3px solid #0891b2; padding-left: 8px; }
+.param-row { display: block; margin-bottom: 11px; }
+.param-label { display: block; font-size: 12.5px; margin-bottom: 4px; }
+.input-with-unit { display: flex; align-items: center; gap: 6px; }
+.input-with-unit input, .param-row select { flex: 1; padding: 7px 8px; border: 1px solid #e2e8f0; border-radius: 7px; font-size: 12.5px; background: #fff; }
+.input-with-unit span { font-size: 11.5px; color: #64748b; }
+.has-error input { border-color: #dc2626; }
+.visual-column { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.kpi-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
+.kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
+.kpi .k { font-size: 11px; color: #64748b; margin-bottom: 4px; }
+.kpi .v { font-size: 20px; font-weight: 680; font-family: Consolas, monospace; color: #2563eb; }
+.kpi .u { font-size: 11px; color: #64748b; margin-left: 2px; }
+.kpi.highlight .v { color: #0891b2; }
+.tabs { display: flex; gap: 4px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 5px; flex-wrap: wrap; }
+.tabs button { flex: 1; text-align: center; padding: 9px 6px; border: none; background: none; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 550; color: #64748b; }
+.tabs button:hover { background: #f1f5f9; }
+.tabs button.active { background: #2563eb; color: #fff; }
+.tab-page { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
+.gearbox-canvas3d { display: flex; flex-direction: column; gap: 10px; }
+.canvas-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.canvas-toolbar button { border: 1px solid #2563eb; background: #2563eb; color: #fff; padding: 7px 16px; border-radius: 7px; cursor: pointer; font-size: 12.5px; }
+.speed-ctrl { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #64748b; }
+.speed-ctrl input { width: 100px; accent-color: #2563eb; }
+.canvas-views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.view-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
+.view-panel h3 { font-size: 13px; padding: 10px 14px; margin: 0; border-bottom: 1px solid #e2e8f0; background: #fff; }
+.canvas-container { width: 100%; height: 360px; }
+.empty-result { padding: 40px; text-align: center; color: #64748b; font-size: 14px; }
+.check-panel, .calc-panel, .sensitivity-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
+.gauge-list { display: flex; flex-direction: column; gap: 14px; }
+.gauge-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+.gauge-stat { font-weight: 600; padding: 1px 8px; border-radius: 5px; font-size: 11px; }
+.gauge-track { height: 10px; background: #eef2f7; border-radius: 5px; overflow: hidden; position: relative; }
+.gauge-fill { height: 100%; border-radius: 5px; }
+.gauge-mark { position: absolute; top: -3px; width: 2px; height: 16px; background: #334155; }
+.gauge-hint { font-size: 11px; color: #64748b; margin-top: 4px; }
+.check-conclusion { margin-top: 18px; padding: 14px; border-radius: 8px; background: #f8fafc; }
+.conclusion-badge { display: inline-block; color: #fff; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+.status-badge { color: #fff; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.calc-steps { display: flex; flex-direction: column; gap: 12px; }
+.calc-step { display: flex; gap: 10px; padding: 10px 12px; background: #f8fafc; border-radius: 8px; }
+.step-number { width: 24px; height: 24px; border-radius: 50%; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+.calc-step strong { font-size: 13px; }
+.calc-step p { font-size: 12.5px; color: #334155; margin: 4px 0 0; font-family: Consolas, monospace; }
+.sens-chart { padding: 10px; }
+.sens-unit { font-size: 10px; fill: #64748b; }
+.sens-legend { display: flex; gap: 16px; font-size: 12px; color: #64748b; margin-top: 8px; }
+.sens-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+@media (max-width: 1100px) {
+  .workspace { grid-template-columns: 1fr; }
+  .canvas-views { grid-template-columns: 1fr; }
+}
+.key-connection-tab { display: flex; flex-direction: column; gap: 14px; }
+.key-header h3 { font-size: 15px; margin: 0 0 6px; }
+.key-hint { font-size: 12.5px; color: #64748b; margin: 0 0 10px; }
+.key-layout { display: grid; grid-template-columns: 320px 1fr; gap: 14px; }
+.key-sidebar { display: flex; flex-direction: column; gap: 12px; }
+.key-results { display: flex; flex-direction: column; gap: 12px; }
+.btn.ghost { background: #fff; color: #2563eb; border: 1px solid #2563eb; padding: 6px 14px; border-radius: 7px; cursor: pointer; font-size: 12.5px; }
+@media (max-width: 1100px) {
+  .key-layout { grid-template-columns: 1fr; }
+}
 .app-footer { padding: 17px clamp(18px, 3vw, 42px); display: flex; justify-content: space-between; gap: 20px; color: #9db0bd; background: #172e40; font-size: 10px; }
 .app-footer strong { color: #c3d2db; font-weight: 500; }
 
