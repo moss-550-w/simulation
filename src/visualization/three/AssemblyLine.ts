@@ -36,13 +36,15 @@ export class AssemblyLine {
     this.params = params;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(container.clientWidth, container.clientHeight);
+    const initW = Math.max(container.clientWidth, 320);
+    const initH = Math.max(container.clientHeight, 360);
+    this.renderer.setSize(initW, initH);
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#f8fafc');
 
-    this.camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 1, 5000);
+    this.camera = new THREE.PerspectiveCamera(45, initW / initH, 1, 5000);
     this.camera.position.set(0, 120, 320);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -69,9 +71,12 @@ export class AssemblyLine {
   }
 
   private onResize(): void {
-    this.camera.aspect = this.container.clientWidth / this.container.clientHeight;
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    if (w === 0 || h === 0) return;
+    this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+    this.renderer.setSize(w, h);
   }
 
   private buildStations(): void {

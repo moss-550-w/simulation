@@ -73,4 +73,27 @@ describe('齿轮减速器设计计算（GB/T 3480 简化）', () => {
     expect(r.eta).toBeCloseTo(0.97 * 0.99 * 0.99 * 0.99, 9);
     expect(r.P2).toBeCloseTo(10 * r.eta, 9);
   });
+
+  it('二级减速传动链：z1→z2(同轴)→z_m→z3，总传动比=u1*u2', () => {
+    const r = computeGearDesign(makeInput());
+    // z_m 与 z1 同齿数
+    expect(r.zm).toBe(r.z1);
+    // i2 = z3/z_m ≈ √i
+    expect(r.i2).toBeCloseTo(r.z3 / r.zm, 6);
+    // 总传动比 = u1 * u2
+    expect(r.iTotal).toBeCloseTo(r.u * r.i2, 6);
+    // 输出转速 = n1 / iTotal
+    expect(r.n3).toBeCloseTo(960 / r.iTotal, 6);
+    // 输出转矩 = T1 * iTotal * etaG^2
+    expect(r.T3).toBeCloseTo(r.T1 * r.iTotal * 0.97 * 0.97, 6);
+    // 第二级中心距
+    expect(r.a2).toBeCloseTo(r.m2 * (r.zm + r.z3) / 2, 9);
+  });
+
+  it('第二级 z3 > z_m（减速）且 i2 在合理范围', () => {
+    const r = computeGearDesign(makeInput());
+    expect(r.z3).toBeGreaterThan(r.zm);
+    expect(r.i2).toBeGreaterThan(1.2);
+    expect(r.i2).toBeLessThan(3);
+  });
 });

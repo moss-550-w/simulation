@@ -91,6 +91,19 @@ export interface GearDesignResult {
   YSa1: number;
   YFa2: number;
   YSa2: number;
+  // 第二级（中间轴小齿轮 z_m → 输出大齿轮 z3）
+  zm: number;
+  z3: number;
+  i2: number;
+  iTotal: number;
+  m2: number;
+  dMid: number;
+  d3: number;
+  a2: number;
+  bMid: number;
+  b3: number;
+  n3: number;
+  T3: number;
   status: GearCheckStatus;
 }
 

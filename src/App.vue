@@ -55,12 +55,12 @@ const tabs = [
             <button v-for="t in tabs" :key="t.id" type="button" :class="{ active: activeTab === t.id }" @click="activeTab = t.id">{{ t.label }}</button>
           </div>
 
-          <div v-show="activeTab === 'sim'" class="tab-page">
-            <GearboxCanvas3D v-if="displayResult" :result="displayResult" />
+          <div v-if="activeTab === 'sim'" class="tab-page">
+            <GearboxCanvas3D v-if="displayResult" :result="displayResult" mode="sim" />
             <div v-else class="empty-result">填写有效参数后显示 3D 整机。</div>
           </div>
-          <div v-show="activeTab === 'line'" class="tab-page">
-            <GearboxCanvas3D v-if="displayResult" :result="displayResult" />
+          <div v-if="activeTab === 'line'" class="tab-page">
+            <GearboxCanvas3D v-if="displayResult" :result="displayResult" mode="line" />
             <div v-else class="empty-result">填写有效参数后显示装配流水线。</div>
           </div>
           <div v-show="activeTab === 'calc'" class="tab-page">

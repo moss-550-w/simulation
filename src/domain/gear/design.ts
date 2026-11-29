@@ -65,6 +65,27 @@ export function computeGearDesign(p: GearNormalizedInputs): GearDesignResult {
   const P2 = p.P * eta;
   const T2out = 9550 * P2 / n2;
 
+  // ===== 第二级（中间轴小齿轮 z_m → 输出大齿轮 z3）=====
+  // 传动链：z1(输入,小) → z2(中间轴大) → 同轴 z_m(中间轴小) → z3(输出大)
+  // 第一级传动比 u1 = z2/z1 = u（已由用户给定 i）
+  // 第二级传动比 u2 取总传动比开方，使两级均分负载
+  const u2 = Math.sqrt(p.i);
+  // 中间轴小齿轮齿数 z_m 取与第一级小齿轮相同量级，避免与 z2 干涉
+  const zm = p.z1;
+  const z3 = Math.round(zm * u2);
+  // 第二级模数同 m（教学简化，不单独再选型）
+  const mM2 = m;
+  const dMid = mM2 * zm;
+  const d3 = mM2 * z3;
+  const a2 = mM2 * (zm + z3) / 2;
+  const bMid = b1;
+  const b3 = b2;
+  const i2 = z3 / zm;
+  const iTotal = u * i2;
+  const n3 = p.n1 / iTotal;
+  // 输出转矩：经第一级效率 etaG 和第二级效率 etaG（同轴轴承损耗已计入 eta）
+  const T3 = T1 * iTotal * etaG * etaG;
+
   const status = determineGearStatus({ SH, SF1, SF2, eps, z1: p.z1 });
 
   return {
@@ -72,6 +93,8 @@ export function computeGearDesign(p: GearNormalizedInputs): GearDesignResult {
     sHa1, sHa2, sHa, sFa1, sFa2, d1t, mCalc, m, d1, d2, a, b1, b2,
     da1, da2, df1, df2, v, Kv, K, rb1, rb2, eps, Ft, Zeps,
     sH, sF1, sF2, SH, SF1, SF2, dShaft, Creq, eta, P2, T2out,
-    YFa1, YSa1, YFa2, YSa2, status,
+    YFa1, YSa1, YFa2, YSa2,
+    zm, z3, i2, iTotal, m2: mM2, dMid, d3, a2, bMid, b3, n3, T3,
+    status,
   };
 }
