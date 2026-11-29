@@ -73,6 +73,12 @@ export class IndustrialMountScene {
   private rafId = 0;
   private resizeObserver: ResizeObserver;
 
+  // ===== 开场动画状态机（3.2s 单次）=====
+  private introPhase: 'idle' | 'background' | 'assemble' | 'powerflow' | 'testspin' | 'done' = 'idle';
+  private introStart = 0;
+  /** 试转角度（半圈 = π） */
+  private testSpinAngle = 0;
+
   constructor(private container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -474,6 +480,24 @@ export class IndustrialMountScene {
     this.camera.position.set(midX + 300, 150, centerZ + 450);
     this.controls.target.set(midX, baseY, centerZ);
     this.controls.update();
+
+    // ===== 触发开场动画（爆炸 → 装配 → 动力流 → 试转）=====
+    this.startIntro();
+  }
+
+  /** 开始 3.2s 开场动画：从爆炸状态收拢到装配 */
+  startIntro(): void {
+    this.introPhase = 'background';
+    this.introStart = performance.now();
+    // 初始为爆炸状态
+    this.explodeT = 1;
+    this.explodeTarget = 0;
+    this.testSpinAngle = 0;
+    // 箭头初始隐藏
+    this.powerArrows.forEach((a) => {
+      (a.material as THREE.MeshStandardMaterial).opacity = 0;
+      (a.material as THREE.MeshStandardMaterial).transparent = true;
+    });
   }
 
   private applyExplosion(): void {
@@ -506,14 +530,64 @@ export class IndustrialMountScene {
   private animate = (): void => {
     this.rafId = requestAnimationFrame(this.animate);
 
-    // 爆炸过渡 lerp
-    if (Math.abs(this.explodeT - this.explodeTarget) > 0.001) {
+    // ===== 开场动画状态机（3.2s 单次）=====
+    const elapsed = performance.now() - this.introStart;
+    if (this.introPhase !== 'idle' && this.introPhase !== 'done') {
+      if (elapsed < 600) {
+        // 0~0.6s：背景渐亮（环境光逐步增强）
+        this.introPhase = 'background';
+        const t = elapsed / 600;
+        this.scene.traverse((o) => {
+          if (o instanceof THREE.Mesh) {
+            const mat = o.material as THREE.MeshStandardMaterial;
+            if (mat && mat.emissive) mat.emissiveIntensity = t * 0.3;
+          }
+        });
+      } else if (elapsed < 1400) {
+        // 0.6~1.4s：爆炸收拢装配（带阻尼回弹）
+        this.introPhase = 'assemble';
+        const t = (elapsed - 600) / 800;
+        // 缓动函数：easeOutBack 模拟"咔"的到位感
+        const eased = 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
+        this.explodeT = 1 - eased;
+        this.applyExplosion();
+      } else if (elapsed < 2400) {
+        // 1.4~2.4s：动力流点亮 + 齿轮半圈试转
+        this.introPhase = 'powerflow';
+        const t = (elapsed - 1400) / 1000;
+        // 箭头依次点亮
+        this.powerArrows.forEach((a, i) => {
+          const perArrow = 1 / this.powerArrows.length;
+          const aT = Math.max(0, Math.min(1, (t - i * perArrow) / perArrow));
+          (a.material as THREE.MeshStandardMaterial).opacity = aT;
+        });
+        // 齿轮半圈试转（从 0 到 π）
+        this.testSpinAngle = Math.PI * Math.min(1, t * 0.8);
+        const angMid = -this.testSpinAngle / this.u1;
+        const angOut = -angMid / this.u2;
+        if (this.gear1) this.gear1.rotation.z = this.testSpinAngle;
+        if (this.gear2) this.gear2.rotation.z = angMid;
+        if (this.gearMid) this.gearMid.rotation.z = angMid;
+        if (this.gear3) this.gear3.rotation.z = angOut;
+      } else if (elapsed < 3200) {
+        // 2.4~3.2s：停稳
+        this.introPhase = 'testspin';
+      } else {
+        this.introPhase = 'done';
+        // 动画结束，停止所有计算
+        this.explodeT = 0;
+        this.applyExplosion();
+      }
+    }
+
+    // 爆炸过渡 lerp（用户交互爆炸视图时）
+    if (this.introPhase === 'done' && Math.abs(this.explodeT - this.explodeTarget) > 0.001) {
       this.explodeT += (this.explodeTarget - this.explodeT) * 0.08;
       this.applyExplosion();
     }
 
-    // 齿轮传动动画（按需）
-    if (this.playing) {
+    // 齿轮传动动画（用户点播放后）
+    if (this.playing && this.introPhase === 'done') {
       this.angle1 += 0.02 * this.speed;
       const angMid = -this.angle1 / this.u1;
       const angOut = -angMid / this.u2;
@@ -522,11 +596,11 @@ export class IndustrialMountScene {
       if (this.gearMid) this.gearMid.rotation.z = angMid;
       if (this.gear3) this.gear3.rotation.z = angOut;
 
-      // 辊子随输出轴转动（Group 绕 Z 轴旋转，不影响 roller 自身的 rotation.x）
+      // 辊子随输出轴转动
       const rollerSpin = angOut * 0.5;
       this.rollerGroups.forEach((g) => { g.rotation.z = rollerSpin; });
 
-      // 货物箱子沿辊道向右移动，到右端后循环回左端
+      // 货物箱子沿辊道向右移动
       this.cargoBoxes.forEach((box) => {
         box.position.x += 0.8 * this.speed;
         if (box.position.x > 650) box.position.x = -250;

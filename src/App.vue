@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useGearDesign } from './composables/useGearDesign';
 import GearboxCanvas3D from './components/gear/GearboxCanvas3D.vue';
 import GearCalcSteps from './components/gear/GearCalcSteps.vue';
@@ -29,9 +29,28 @@ const tabs = [
   { id: 'analysis', label: '参数分析' },
   { id: 'keys', label: '键连接校核' },
 ] as const;
+
+// 开场动画：3.2s 单次（与 3D 场景动画同步）
+const introVisible = ref(true);
+const introFading = ref(false);
+onMounted(() => {
+  // 2.4s 后开始淡出（与场景 2.4~3.2s 标题淡入同步）
+  setTimeout(() => { introFading.value = true; }, 2400);
+  setTimeout(() => { introVisible.value = false; }, 3200);
+});
 </script>
 
 <template>
+  <!-- 开场动画遮罩（3.2s 单次） -->
+  <div v-if="introVisible" class="intro-overlay" :class="{ fading: introFading }">
+    <div class="intro-content">
+      <div class="intro-gear">⚙️</div>
+      <h1>二级圆柱齿轮减速器</h1>
+      <p>新能源驱动应用可视化 · 输入传动・减速增扭・工业驱动</p>
+      <div class="intro-progress"><span></span></div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-block">

@@ -516,6 +516,118 @@ input:disabled {
 .industry-info li { margin-bottom: 4px; }
 .industry-info strong { color: #fbbf24; }
 .industry-hint { color: #94a3b8; font-style: italic; }
+
+/* ===== 开场动画（炫酷版）===== */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #0c1a2e 0%, #020617 100%);
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+.intro-overlay.fading { opacity: 0; visibility: hidden; }
+
+/* 网格背景 */
+.intro-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: intro-grid-pan 4s linear infinite;
+}
+/* 扫描线 */
+.intro-overlay::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+  box-shadow: 0 0 20px #38bdf8, 0 0 40px rgba(56, 189, 248, 0.5);
+  animation: intro-scan 2.4s linear infinite;
+}
+
+.intro-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: #e2e8f0;
+  animation: intro-slide-up 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 发光齿轮 */
+.intro-gear {
+  font-size: 80px;
+  animation: intro-spin 2.4s linear infinite;
+  filter: drop-shadow(0 0 20px #38bdf8) drop-shadow(0 0 40px rgba(56, 189, 248, 0.6));
+}
+
+/* 标题 */
+.intro-content h1 {
+  font-size: 36px;
+  margin: 20px 0 10px;
+  background: linear-gradient(90deg, #fff 0%, #38bdf8 50%, #fff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: intro-shine 3s linear infinite, intro-slide-up 0.8s ease;
+  letter-spacing: 2px;
+}
+
+/* 副标题打字机效果 */
+.intro-content p {
+  font-size: 15px;
+  color: #94a3b8;
+  margin: 0 0 30px;
+  height: 22px;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid #38bdf8;
+  animation: intro-typewriter 2.4s steps(30, end), intro-blink 0.6s step-end infinite;
+}
+
+/* 进度条 */
+.intro-progress {
+  width: 280px; height: 3px; margin: 0 auto;
+  background: rgba(51, 65, 85, 0.5);
+  border-radius: 2px; overflow: hidden;
+  position: relative;
+}
+.intro-progress span {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, #38bdf8, #2563eb, #38bdf8);
+  background-size: 200% 100%;
+  animation: intro-progress 3.2s ease forwards, intro-shine 1.5s linear infinite;
+  box-shadow: 0 0 10px #38bdf8;
+}
+
+@keyframes intro-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes intro-slide-up { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes intro-progress { from { width: 0; } to { width: 100%; } }
+@keyframes intro-shine { from { background-position: 0% center; } to { background-position: 200% center; } }
+@keyframes intro-scan {
+  0% { top: -10px; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+@keyframes intro-grid-pan {
+  from { background-position: 0 0; }
+  to { background-position: 0 40px; }
+}
+@keyframes intro-typewriter {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes intro-blink {
+  50% { border-color: transparent; }
+}
 .empty-result { padding: 40px; text-align: center; color: #64748b; font-size: 14px; }
 .check-panel, .calc-panel, .sensitivity-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
 .gauge-list { display: flex; flex-direction: column; gap: 14px; }
