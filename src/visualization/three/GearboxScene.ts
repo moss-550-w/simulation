@@ -128,66 +128,73 @@ export class GearboxScene {
     // 这样两级在空间上不重叠，相机俯视 3/4 视角可同时看到两层
     const layerZ = params.b * scale * 0.9;
 
+    // 轴径（轮毂 bore 直径）
+    const bore1 = Math.max(params.d1 * scale * 0.15, 6);
+    const boreMid = Math.max(params.dMid * scale * 0.15, 6);
+    const bore3 = Math.max(params.d3 * scale * 0.12, 6);
+
     // 第一级小齿轮 z1（输入，蓝色）——在第一层
     const faceW1 = params.b * scale * 0.35;
-    const g1Geo = createGearGeometry({ teeth: params.z1, module: params.m * scale, faceWidth: faceW1 });
+    const g1Geo = createGearGeometry({ teeth: params.z1, module: params.m * scale, faceWidth: faceW1, boreDiameter: bore1 });
     this.gear1 = new THREE.Mesh(g1Geo, new THREE.MeshStandardMaterial({ color: '#3b82f6', metalness: 0.3, roughness: 0.6 }));
     this.gear1.position.set(xIn, 0, 0);
 
     // 第一级大齿轮 z2（中间轴，橙色）——在第一层，与 z1 啮合
-    const g2Geo = createGearGeometry({ teeth: params.z2, module: params.m * scale, faceWidth: faceW1 });
+    const g2Geo = createGearGeometry({ teeth: params.z2, module: params.m * scale, faceWidth: faceW1, boreDiameter: boreMid });
     this.gear2 = new THREE.Mesh(g2Geo, new THREE.MeshStandardMaterial({ color: '#f59e0b', metalness: 0.3, roughness: 0.6 }));
     this.gear2.position.set(xMid, 0, 0);
 
     // 第二级小齿轮 z_m（中间轴，绿色）——在第二图层，与 z2 同轴固连
     const faceW2 = params.b * scale * 0.35;
-    const gMidGeo = createGearGeometry({ teeth: params.zm, module: params.m2 * scale, faceWidth: faceW2 });
+    const gMidGeo = createGearGeometry({ teeth: params.zm, module: params.m2 * scale, faceWidth: faceW2, boreDiameter: boreMid });
     this.gearMid = new THREE.Mesh(gMidGeo, new THREE.MeshStandardMaterial({ color: '#22c55e', metalness: 0.3, roughness: 0.6 }));
     this.gearMid.position.set(xMid, 0, layerZ);
 
     // 第二级大齿轮 z3（输出，紫色）——在第二图层，与 z_m 啮合
-    const g3Geo = createGearGeometry({ teeth: params.z3, module: params.m2 * scale, faceWidth: faceW2 });
+    const g3Geo = createGearGeometry({ teeth: params.z3, module: params.m2 * scale, faceWidth: faceW2, boreDiameter: bore3 });
     this.gear3 = new THREE.Mesh(g3Geo, new THREE.MeshStandardMaterial({ color: '#a855f7', metalness: 0.3, roughness: 0.6 }));
     this.gear3.position.set(xOut, 0, layerZ);
 
-    // 三根轴：轴线对齐 Z
-    const shaftLen = params.b * scale + 200;
+    // 三根轴：从齿轮轮毂中心穿过，只在壳体两端留出伸出端
+    const gearPackZ = layerZ + faceW1;
+    const shaftLen = gearPackZ + 80; // 两端各伸出 40
+    const centerZ = gearPackZ / 2 - faceW1 / 2;
     this.shaft1 = new THREE.Mesh(
-      createShaftGeometry(Math.max(params.d1 * scale * 0.1, 4), shaftLen),
+      createShaftGeometry(bore1, shaftLen),
       new THREE.MeshStandardMaterial({ color: '#64748b', metalness: 0.6, roughness: 0.4 }),
     );
     this.shaft1.rotation.x = Math.PI / 2;
-    this.shaft1.position.x = xIn;
+    this.shaft1.position.set(xIn, 0, centerZ);
 
     this.shaftMid = new THREE.Mesh(
-      createShaftGeometry(Math.max(params.dMid * scale * 0.1, 4), shaftLen),
+      createShaftGeometry(boreMid, shaftLen),
       new THREE.MeshStandardMaterial({ color: '#475569', metalness: 0.6, roughness: 0.4 }),
     );
     this.shaftMid.rotation.x = Math.PI / 2;
-    this.shaftMid.position.x = xMid;
+    this.shaftMid.position.set(xMid, 0, centerZ);
 
     this.shaft3 = new THREE.Mesh(
-      createShaftGeometry(Math.max(params.d3 * scale * 0.08, 4), shaftLen),
+      createShaftGeometry(bore3, shaftLen),
       new THREE.MeshStandardMaterial({ color: '#64748b', metalness: 0.6, roughness: 0.4 }),
     );
     this.shaft3.rotation.x = Math.PI / 2;
-    this.shaft3.position.x = xOut;
+    this.shaft3.position.set(xOut, 0, centerZ);
 
     // 箱体：覆盖三轴 + 两层 Z 厚度
     const totalW = (params.a + params.a2) * scale + 200;
-    const totalZ = layerZ + params.b * scale + 100;
+    const totalZ = shaftLen + 40;
     this.housing = new THREE.Mesh(
       createHousingGeometry(totalW, params.d3 * scale + 80, totalZ),
       new THREE.MeshStandardMaterial({ color: '#cbd5e1', transparent: true, opacity: 0.15, roughness: 0.8 }),
     );
-    this.housing.position.set((xIn + xOut) / 2, 0, layerZ / 2);
+    this.housing.position.set((xIn + xOut) / 2, 0, centerZ);
 
     this.scene.add(this.gear1, this.gear2, this.gearMid, this.gear3, this.shaft1, this.shaftMid, this.shaft3, this.housing);
 
     // 相机 3/4 俯视视角：能同时看到第一层（z1+z2）和第二层（z_m+z3）
     const midX = (xIn + xOut) / 2;
-    this.camera.position.set(midX, params.d3 * scale * 1.4, (params.a + params.a2) * scale * 1.5);
-    this.controls.target.set(midX, 0, layerZ / 2);
+    this.camera.position.set(midX, params.d3 * scale * 1.4, centerZ + (params.a + params.a2) * scale * 1.5);
+    this.controls.target.set(midX, 0, centerZ);
     this.controls.update();
   }
 

@@ -23,7 +23,7 @@ const {
 const activeTab = ref<'sim' | 'line' | 'calc' | 'check' | 'analysis' | 'keys'>('sim');
 const tabs = [
   { id: 'sim', label: '传动仿真' },
-  { id: 'line', label: '装配流水线' },
+  { id: 'line', label: '工业应用' },
   { id: 'calc', label: '设计计算' },
   { id: 'check', label: '强度校核' },
   { id: 'analysis', label: '参数分析' },
@@ -61,7 +61,7 @@ const tabs = [
           </div>
           <div v-if="activeTab === 'line'" class="tab-page">
             <GearboxCanvas3D v-if="displayResult" :result="displayResult" mode="line" />
-            <div v-else class="empty-result">填写有效参数后显示装配流水线。</div>
+            <div v-else class="empty-result">填写有效参数后显示工业应用场景。</div>
           </div>
           <div v-show="activeTab === 'calc'" class="tab-page">
             <GearCalcSteps :inputs="displayInputs" :result="displayResult" />

@@ -8,9 +8,11 @@ export interface GearGeometryParams {
   teeth: number;
   module: number;
   faceWidth: number;
+  /** 轮毂内孔直径（轴穿过处）；不传则无孔 */
+  boreDiameter?: number;
 }
 
-export function createGearGeometry({ teeth, module, faceWidth }: GearGeometryParams): THREE.ExtrudeGeometry {
+export function createGearGeometry({ teeth, module, faceWidth, boreDiameter }: GearGeometryParams): THREE.ExtrudeGeometry {
   const al = 20 * Math.PI / 180;
   const r = module * teeth / 2;
   const rb = r * Math.cos(al);
@@ -55,6 +57,15 @@ export function createGearGeometry({ teeth, module, faceWidth }: GearGeometryPar
   }
 
   shape.setFromPoints(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+
+  // 轮毂内孔：用 Path 挖空，使轴能从齿轮中心穿过
+  if (boreDiameter && boreDiameter > 0) {
+    const boreR = boreDiameter / 2;
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, boreR, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+  }
+
   return new THREE.ExtrudeGeometry(shape, {
     depth: faceWidth,
     bevelEnabled: false,
